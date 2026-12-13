@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant" class="popup-root">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>影片拾取器</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body class="popup">
+    <header class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <h1>影片拾取器</h1>
+        <p id="site" class="muted">目前分頁</p>
+      </div>
+      <button id="refresh" class="icon-button" type="button" title="重新掃描" aria-label="重新掃描">↻</button>
+    </header>
+    <main>
+      <div class="result-scroll">
+        <section id="active-downloads" class="active-downloads" aria-labelledby="active-downloads-heading" hidden>
+          <div class="list-heading">
+            <h2 id="active-downloads-heading">下載中</h2>
+            <span id="active-count" class="count"></span>
+          </div>
+          <ul id="active-items" class="items" aria-label="下載中工作"></ul>
+        </section>
+        <section id="failed-downloads" class="active-downloads" aria-labelledby="failed-downloads-heading" hidden>
+          <div class="list-heading">
+            <h2 id="failed-downloads-heading">未完成的下載</h2>
+            <span id="failed-count" class="count"></span>
+          </div>
+          <ul id="failed-items" class="items"></ul>
+        </section>
+        <div class="list-heading">
+          <h2>可下載的影片</h2>
+          <span id="count" class="count" hidden></span>
+        </div>
+        <p id="empty" class="empty" role="status">正在掃描影片…</p>
+        <a id="youtube-help" class="text-button youtube-help" href="https://support.google.com/youtube/answer/56100?hl=zh-Hant" target="_blank" rel="noopener" hidden>下載自己上傳的 YouTube 影片 ↗</a>
+        <ul id="items" class="items" aria-label="影片清單"></ul>
+        <section id="completed" class="completed" aria-labelledby="completed-heading" hidden>
+          <h2 id="completed-heading">已完成</h2>
+          <ul id="completed-items" class="items" aria-label="已完成下載"></ul>
+        </section>
+      </div>
+      <p id="feedback" class="feedback" role="status" hidden></p>
+    </main>
+    <footer>
+      <button id="history" class="text-button" type="button">開啟 Chrome 下載資料夾 <span aria-hidden="true">↗</span></button>
+    </footer>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
