@@ -197,8 +197,8 @@ function renderItem(item) {
   row.className = "item";
   const card = preferences.get(item.url) || {};
   preferences.set(item.url, card);
-  const choices = item.youtubeChoices;
-  let selected = choices?.find(choice => choice.url === card.youtubeUrl) || item;
+  const choices = item.youtubeChoices || item.videoChoices;
+  let selected = choices?.find(choice => choice.url === card.sourceUrl) || item;
   const tag = document.createElement("span");
   tag.className = "format";
   tag.textContent = item.kind === "hls" ? "HLS" : selected.format.toUpperCase() || "影片";
@@ -214,7 +214,7 @@ function renderItem(item) {
   meta.className = "muted video-meta";
   if (item.label && item.label !== item.title) meta.title = item.label;
   function showSource(format = "") {
-    const resolution = item.youtubeId && selected.width ? Math.min(selected.width, selected.height) : selected.height;
+    const resolution = choices && selected.width ? Math.min(selected.width, selected.height) : selected.height;
     meta.textContent = [
       format === "ts" ? "來源 TS 分段" : format === "mp4" ? "來源 fMP4 分段" : "",
       selected.kind !== "hls" && resolution ? `${resolution}p` : "",
@@ -323,17 +323,17 @@ function renderItem(item) {
   if (choices?.length) {
     const select = document.createElement("select");
     select.className = "quality-picker";
-    select.setAttribute("aria-label", "YouTube 格式與畫質");
+    select.setAttribute("aria-label", item.youtubeId ? "YouTube 格式與畫質" : "影片格式與畫質");
     select.replaceChildren(...choices.map(choice => new Option([
       choice.format.toUpperCase(),
-      choice.width && choice.height ? `${choice.width}×${choice.height}` : choice.height ? `${choice.height}p` : "",
+      choice.quality || (choice.width && choice.height ? `${choice.width}×${choice.height}` : choice.height ? `${choice.height}p` : ""),
       choice.fps > 30 ? `${choice.fps} fps` : "",
       bitrateAmount(choice.bandwidth)
     ].filter(Boolean).join(" · "), choice.url)));
     select.value = selected.url;
     select.addEventListener("change", () => {
       selected = choices.find(choice => choice.url === select.value) || item;
-      card.youtubeUrl = selected.url;
+      card.sourceUrl = selected.url;
       tag.textContent = selected.format.toUpperCase();
       showSource();
       syncStatus();
@@ -563,7 +563,8 @@ async function scan() {
       (result.youtubeBridgeUnavailable ? "這支影片使用 SABR，目前無法透過本機 YouTube 橋接取得畫質。" :
         result.youtubeSabr ? "這支 YouTube 影片使用 SABR 串流，播放器未提供可下載的 MP4 或 HLS 網址。" :
         "目前沒有讀到可下載的 YouTube 來源。請先播放影片，再重新掃描。") : result.available ?
-      "還沒找到影片。先在網頁上播放影片，再點右上角重新掃描。" :
+      (result.socialPlatform ? `目前沒有讀到 ${result.socialPlatform} 這支影片的完整來源。請重新整理單支影片頁面後再掃描。` :
+        "還沒找到影片。先在網頁上播放影片，再點右上角重新掃描。") :
       "請切換到有影片的網頁，再開啟外掛。";
   } catch (error) {
     empty.hidden = false;

@@ -7,6 +7,7 @@ import {
   observeReferrer, referenceFor, setDownloadReferrer
 } from "./download-context.js";
 import { isYouTubeMediaRequest, readYouTubePlayer, resolveYouTubeWithBridge, youtubeMedia, youtubePlaybackId } from "./youtube.js";
+import { readSocialVideo, socialMedia, socialVideoTarget } from "./social-video.js";
 
 chrome.runtime.onStartup.addListener(() => {
   removeAbandonedDownloads().catch(error => {
@@ -111,6 +112,9 @@ chrome.webRequest.onHeadersReceived.addListener(details => {
   observeDownloadRedirect(details);
   if (details.tabId < 0 || ![200, 206].includes(details.statusCode)) return;
   if (isYouTubeMediaRequest(details.url)) return;
+  const source = new URL(details.url);
+  if (/\.(?:fbcdn\.net|cdninstagram\.com)$/.test(source.hostname) &&
+      (source.searchParams.has("bytestart") || source.searchParams.has("byteend"))) return;
   const header = name => details.responseHeaders?.find(item => item.name.toLowerCase() === name)?.value;
   const mime = header("content-type") || "";
   const item = mediaItem(details.url, mime);
@@ -165,9 +169,28 @@ function readPlayers() {
   });
 }
 
+async function listSocialVideo(tab, target) {
+  const [frame] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id }, func: readSocialVideo, args: [target]
+  }).catch(() => []);
+  const files = socialMedia(target, frame?.result, frame?.documentId);
+  return queueWrite(async () => {
+    if (socialVideoTarget((await chrome.tabs.get(tab.id)).url)?.key !== target.key) {
+      return { available: true, items: [] };
+    }
+    if (files.length) await remember(tab.id, files);
+    return {
+      available: true, socialPlatform: target.platform,
+      items: files.length ? [{ ...files[0], videoChoices: files.length > 1 ? files : undefined }] : []
+    };
+  });
+}
+
 async function listMedia(tabId) {
   const tab = await chrome.tabs.get(tabId);
   if (!httpUrl(tab.url)) return { available: false, items: [] };
+  const social = socialVideoTarget(tab.url);
+  if (social) return listSocialVideo(tab, social);
   const youtubeId = youtubePlaybackId(tab.url);
   if (youtubeId) {
     const [frame] = await chrome.scripting.executeScript({
@@ -257,12 +280,13 @@ async function startDownload(tabId, message) {
   const key = tabKey(tabId);
   const items = (await chrome.storage.session.get(key))[key] || [];
   const item = items.find(entry => entry.url === message.url);
-  if (!item || (item.youtubeId && item.youtubeId !== youtubePlaybackId(tab.url))) {
+  if (!item || (item.youtubeId && item.youtubeId !== youtubePlaybackId(tab.url)) ||
+      (item.socialKey && item.socialKey !== socialVideoTarget(tab.url)?.key)) {
     throw new Error("影片來源已更新，請重新掃描。");
   }
   const customName = typeof message.name === "string" ? message.name.trim().slice(0, 120) : "";
 
-  if (item.kind === "hls" || item.kind === "adaptive" || message.originalPage === true) {
+  if (item.kind === "hls" || item.kind === "adaptive" || item.socialKey || message.originalPage === true) {
     await ensureRunner();
     const id = crypto.randomUUID();
     const documentId = item.documentId || (await chrome.webNavigation.getFrame({ tabId, frameId: 0 }))?.documentId;
@@ -272,7 +296,7 @@ async function startDownload(tabId, message) {
       const jobs = (await chrome.storage.session.get(JOBS_KEY))[JOBS_KEY] || [];
       const existing = jobs.find(entry => entry.tabId === tabId && entry.url === item.url && jobIsActive(entry));
       if (existing) return existing;
-      const title = customName || (item.kind === "hls" ? tab.title : item.label) || tab.title || "影片";
+      const title = customName || item.title || (item.kind === "hls" ? tab.title : item.label) || tab.title || "影片";
       const entry = { id, tabId, url: item.url, title, host: item.host, state: "queued", text: "下載排隊中…" };
       const kept = jobs.filter(old => old.tabId !== tabId || old.url !== item.url);
       await chrome.storage.session.set({ [JOBS_KEY]: [...kept.filter(jobIsActive),
@@ -289,8 +313,8 @@ async function startDownload(tabId, message) {
         if (!references.has(origin)) references.set(origin, source.referrer);
       }
       const { referrer, ...downloadItem } = item;
-      await enqueueJob({ id, item: downloadItem, title: tab.title || "影片", tabId, documentId, customName,
-        variantUrl, variantHeight, references: [...references] });
+      await enqueueJob({ id, item: downloadItem, title: item.title || tab.title || "影片", tabId, documentId, customName,
+        variantUrl, variantHeight, references: [...references], originalPage: message.originalPage === true });
     } catch (error) {
       await updateJob({ jobId: id, tabId, state: "failed", text: error.message });
       throw error;

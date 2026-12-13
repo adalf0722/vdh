@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "影片拾取器",
-  "version": "1.2.13",
+  "name": "VDH",
+  "version": "1.2.16",
   "description": "列出目前分頁的影片來源，選擇檔案或 HLS 畫質後下載。",
   "minimum_chrome_version": "116",
   "permissions": ["declarativeNetRequestWithHostAccess", "downloads", "nativeMessaging", "offscreen", "scripting", "storage", "unlimitedStorage", "webNavigation", "webRequest"],
@@ -17,7 +17,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "影片拾取器",
+    "default_title": "VDH",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"

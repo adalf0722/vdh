@@ -1,4 +1,4 @@
-# 影片拾取器
+# VDH
 
 Chrome 外掛，將目前分頁偵測到的影片列成清單，讓你選擇要下載的來源。外掛直接向影片伺服器請求下載，沒有外部轉檔服務。
 
@@ -6,7 +6,7 @@ Chrome 外掛，將目前分頁偵測到的影片列成清單，讓你選擇要�
 
 1. 在 Chrome 開啟 `chrome://extensions/`。
 2. 打開右上角的「開發人員模式」，再點「載入未封裝項目」。
-3. 選取含有 `manifest.json` 的資料夾。若要方便開啟，可在 Chrome 的「擴充功能」選單釘選「影片拾取器」。
+3. 選取含有 `manifest.json` 的資料夾。若要方便開啟，可在 Chrome 的「擴充功能」選單釘選「VDH」。
 
 ## 下載影片
 
@@ -26,7 +26,15 @@ Chrome 外掛，將目前分頁偵測到的影片列成清單，讓你選擇要�
 
 Windows 可選擇安裝 YouTube 本機橋接程式。當桌面播放器只提供 SABR，外掛會請橋接程式查詢同一支影片是否有可直接讀取的版本，然後由 Chrome 下載與合併。橋接程式不讀取瀏覽器 Cookie。分離的影音軌支援分段讀取及重試，下載開始後可關閉影片分頁。
 
-先在 `chrome://extensions/` 查看「影片拾取器」的擴充功能 ID，再用 PowerShell 執行 `./Install-YouTubeBridge.ps1 -ExtensionId <擴充功能 ID>`。安裝需要 Python，並會把 Python 套件安裝在使用者專用的橋接資料夾，再為指定的外掛登錄 Chrome 本機主機。
+先在 `chrome://extensions/` 查看「VDH」的擴充功能 ID，再用 PowerShell 執行 `./Install-YouTubeBridge.ps1 -ExtensionId <擴充功能 ID>`。安裝需要 Python，並會把 Python 套件安裝在使用者專用的橋接資料夾，再為指定的外掛登錄 Chrome 本機主機。
+
+## 短影音平台
+
+- YouTube Shorts 可依來源選擇 MP4 或 WebM，並顯示直式影片的實際解析度。
+- TikTok、Instagram Reels 和 Facebook Reels 可從單支影片的網頁下載 MP4。播放器提供多種可下載畫質時，可從清單選擇。這些平台不需要 YouTube 本機橋接。
+- 抖音可從能正常播放的單支 `/video/` 頁面下載目前影片的 MP4。請等影片開始播放後再掃描。
+- 小紅書的 rednote.com 公開影片頁可使用一般影片偵測下載。舊網址若轉到無法顯示的頁面，請以能播放的單支影片網址開啟。
+- 從動態牆切換影片後，若外掛未列出目前的影片，請重新整理該影片的單支頁面，再重新掃描。部分來源需要保留原分頁讓瀏覽器讀取。
 
 ## 遇到 HTTP 403
 

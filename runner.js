@@ -193,7 +193,7 @@ async function run(job, signal) {
         };
         let result;
         try {
-          result = await readWithSource(job.item.url, options);
+          result = await (job.item.socialKey && !job.originalPage ? read : readWithSource)(job.item.url, options);
         } catch (error) {
           if (!error.retryable || !sourceGone) throw error;
           await rewind(0);
